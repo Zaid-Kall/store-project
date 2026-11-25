@@ -1,12 +1,14 @@
+import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import psycopg2
 
 app = Flask(__name__)
 CORS(app)
+
 def get_connection():
     return psycopg2.connect(
-        host="localhost",
+        host=os.environ.get("DB_HOST", "localhost"),
         port=5432,
         dbname="store",
         user="admin",
@@ -142,4 +144,4 @@ def get_orders():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
