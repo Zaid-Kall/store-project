@@ -44,7 +44,7 @@ The ML container reads the dataset directly from PostgreSQL (not from a CSV file
 
 | Table | Purpose |
 |---|---|
-| telco_customers | the dataset: 7043 telecom customers with 20 features and the churn label |
+| telco_customers | the dataset: 7043 telecom customers with 19 features and the churn label |
 | model_metrics | accuracy, precision, recall, F1 and training time for each model |
 | churn_predictions | predicted churn probability for each test customer, next to the actual value |
 
