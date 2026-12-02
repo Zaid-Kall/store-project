@@ -142,6 +142,58 @@ def get_orders():
         })
     return jsonify(orders)
 
+@app.route("/ml/metrics", methods=["GET"])
+def get_ml_metrics():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT model, accuracy, precision_, recall, f1,
+               train_seconds, is_best, n_train, n_test
+        FROM model_metrics
+        ORDER BY f1 DESC
+    """)
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
 
+    metrics = []
+    for row in rows:
+        metrics.append({
+            "model": row[0],
+            "accuracy": float(row[1]),
+            "precision": float(row[2]),
+            "recall": float(row[3]),
+            "f1": float(row[4]),
+            "train_seconds": float(row[5]),
+            "is_best": row[6],
+            "n_train": row[7],
+            "n_test": row[8]
+        })
+    return jsonify(metrics)
+
+
+@app.route("/ml/predictions", methods=["GET"])
+def get_ml_predictions():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT customer_id, churn_probability, predicted_churn, actual_churn
+        FROM churn_predictions
+        ORDER BY churn_probability DESC
+        LIMIT 10
+    """)
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    predictions = []
+    for row in rows:
+        predictions.append({
+            "customer_id": row[0],
+            "probability": float(row[1]),
+            "predicted": int(row[2]),
+            "actual": int(row[3])
+        })
+    return jsonify(predictions)
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

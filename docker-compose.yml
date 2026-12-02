@@ -30,5 +30,16 @@ services:
     depends_on:
       - backend
 
+  ml:
+    build: ./ml
+    container_name: store-ml
+    environment:
+      DB_HOST: db
+    volumes:
+      - ./ml/data:/app/data
+    depends_on:
+      - db
+    profiles: ["ml"]
+
 volumes:
   pgdata:

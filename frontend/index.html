@@ -2,38 +2,200 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Store</title>
 <style>
-body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 10px; }
-table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
-th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
-input, select, button { padding: 6px; margin: 3px; }
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --header-bg: #1e1b4b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  line-height: 1.5;
+}
+
+header {
+  background: linear-gradient(135deg, var(--header-bg), var(--primary));
+  color: #fff;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+header p { margin: 4px 0 0; opacity: 0.8; font-size: 14px; }
+
+main {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+section {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+section.wide { grid-column: 1 / -1; }
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--line);
+  color: var(--header-bg);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 14px;
+  font-size: 14px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  background: #eef0ff;
+  color: var(--header-bg);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+tr:nth-child(even) td { background: #fafbff; }
+tr:hover td { background: #f0f2ff; }
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+input, select {
+  flex: 1 1 80px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+button {
+  padding: 10px 18px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+}
+
+button:hover { background: var(--primary-dark); }
+button:active { transform: scale(0.97); }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: 24px;
+}
+
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
-<h1>Store</h1>
 
+<header>
+  <h1>Store</h1>
+  <p>Products, customers and orders</p>
+</header>
+
+<main>
+
+<section>
 <h2>Products</h2>
 <table id="products"></table>
+<div class="form">
 <input id="pname" placeholder="Name">
 <input id="pprice" type="number" placeholder="Price">
 <input id="pstock" type="number" placeholder="Stock">
 <button onclick="addProduct()">Add product</button>
+</div>
+</section>
 
+<section>
 <h2>Customers</h2>
 <table id="customers"></table>
+<div class="form">
 <input id="cname" placeholder="Name">
 <input id="cemail" placeholder="Email">
 <button onclick="addCustomer()">Add customer</button>
+</div>
+</section>
 
+<section class="wide">
 <h2>New order</h2>
+<div class="form">
 <select id="ocustomer"></select>
 <select id="oproduct"></select>
 <input id="oquantity" type="number" value="1" min="1">
 <button onclick="createOrder()">Create order</button>
+</div>
+</section>
 
+<section class="wide">
 <h2>Orders</h2>
 <table id="orders"></table>
+</section>
+<section class="wide">
+<h2>Churn prediction (Machine Learning)</h2>
+<table id="mlmetrics"></table>
+<h2>Top 10 customers most likely to leave</h2>
+<table id="mlpredictions"></table>
+</section>
+</main>
+
+<footer>PostgreSQL · Flask · nginx · Docker Compose</footer>
 
 <script>
 const API = "http://127.0.0.1:5000";
@@ -113,10 +275,30 @@ async function createOrder() {
   });
   loadOrders();
 }
+async function loadMetrics() {
+  const res = await fetch(API + "/ml/metrics");
+  const metrics = await res.json();
+  let html = "<tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Train time (s)</th><th>Best</th></tr>";
+  for (const m of metrics) {
+    html += "<tr><td>" + m.model + "</td><td>" + m.accuracy.toFixed(4) + "</td><td>" + m.precision.toFixed(4) + "</td><td>" + m.recall.toFixed(4) + "</td><td>" + m.f1.toFixed(4) + "</td><td>" + m.train_seconds.toFixed(2) + "</td><td>" + (m.is_best ? "Yes" : "") + "</td></tr>";
+  }
+  document.getElementById("mlmetrics").innerHTML = html;
+}
 
+async function loadPredictions() {
+  const res = await fetch(API + "/ml/predictions");
+  const preds = await res.json();
+  let html = "<tr><th>Customer</th><th>Churn probability</th><th>Predicted</th><th>Actual</th></tr>";
+  for (const p of preds) {
+    html += "<tr><td>" + p.customer_id + "</td><td>" + (p.probability * 100).toFixed(1) + "%</td><td>" + (p.predicted ? "Will leave" : "Will stay") + "</td><td>" + (p.actual ? "Left" : "Stayed") + "</td></tr>";
+  }
+  document.getElementById("mlpredictions").innerHTML = html;
+}
 loadProducts();
 loadCustomers();
 loadOrders();
+loadMetrics();
+loadPredictions();
 </script>
 </body>
 </html>
